@@ -10,9 +10,10 @@
     "decision taken ten times, and the one that actually mattered hid among the others.",
     "sborka's `automerge-harness` is extended second, so `github-actions` and `gradle-wrapper` updates merge themselves on green — with the exception below. The precondition holds, re-checked 2026-11-25: `build.yml` runs on every `pull_request`, and each client workflow runs on pull requests that touch its client. The exception is the publish workflows, which run on a tag: `NuGet/login`, `pypa/gh-action-pypi-publish` and `docker/login-action` are used there and by no pull request, so they wait for a person. One thing this does not change: the wrapper rides in this repository's own `jvm dependencies` group below, together with the Gradle libraries, and Renovate merges a group only when every update in it may merge — so here the wrapper still waits with them.",
     "today. Its precondition holds — build.yml and the client workflows run on `pull_request` — so it",
-    "can be added as its own change."
+    "can be added as its own change.",
+    "sborka's `automerge-own` is extended third (2026-12-03), so non-major bumps of the portfolio's own artefacts (`io.github.youndie.*`) merge themselves on green, the way the harness does. Both of its preconditions were checked on `main` that day: a pull request runs the build, and a merge to `main` deploys nothing by itself. A rule below the extends that names one of these artefacts still wins."
   ],
-  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness"],
+  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness", "github>youndie/sborka:automerge-own"],
   "packageRules": [
     {
       "description": [
