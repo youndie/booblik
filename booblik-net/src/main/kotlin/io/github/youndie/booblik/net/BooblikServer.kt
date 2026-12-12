@@ -201,7 +201,7 @@ public class BooblikServer(
                         "ktlint:kapkan:cancellation-swallowed",
                         "closing an accepted socket is synchronous and the cancellation leaves below",
                     )
-                    runCatching { client.close() }
+                    val _ = runCatching { client.close() }
                     throw e
                 } catch (e: Exception) {
                     // The socket is already accepted at this point, so dropping it here would
@@ -211,7 +211,7 @@ public class BooblikServer(
                         "ktlint:kapkan:cancellation-swallowed",
                         "closing an accepted socket is synchronous: no suspension point inside",
                     )
-                    runCatching { client.close() }
+                    val _ = runCatching { client.close() }
                 }
             }
         }
@@ -268,7 +268,7 @@ public class BooblikServer(
                 "ktlint:kapkan:cancellation-swallowed",
                 "closing the connection is synchronous and the cancellation leaves on the next line",
             )
-            runCatching { connection.close() }
+            val _ = runCatching { connection.close() }
             throw e
         } catch (e: Exception) {
             // Reaching here means the session died **holding a request**: a client that simply
@@ -282,7 +282,7 @@ public class BooblikServer(
                 "ktlint:kapkan:cancellation-swallowed",
                 "closing the connection is synchronous: there is no suspension point inside",
             )
-            runCatching { connection.close() }
+            val _ = runCatching { connection.close() }
         } finally {
             metrics.onConnectionClosed()
         }
@@ -293,7 +293,7 @@ public class BooblikServer(
         "a listener that will not close cannot change a shutdown that is already under way",
     )
     override fun close() {
-        runCatching { serverChannel.close() }
+        val _ = runCatching { serverChannel.close() }
         acceptorThread?.interrupt()
         scope.cancel()
         virtualThreads?.shutdownNow()

@@ -294,14 +294,17 @@ public class LogSegment private constructor(
             // in the message because acting on it means restoring the old capacity.
             val onDisk = readChannel.size()
             if (onDisk > capacity) {
-                runCatching { readChannel.close() }
-                runCatching { writeChannel.close() }
-                throw IllegalStateException(
-                    "booblik: $file holds $onDisk bytes and segment.capacity.bytes is $capacity. " +
-                        "Lowering the capacity under an existing log would discard everything past " +
-                        "it. Start with a capacity of at least $onDisk; a new capacity applies to " +
-                        "segments created after it, not to this one.",
-                )
+                val refused =
+                    IllegalStateException(
+                        "booblik: $file holds $onDisk bytes and segment.capacity.bytes is $capacity. " +
+                            "Lowering the capacity under an existing log would discard everything past " +
+                            "it. Start with a capacity of at least $onDisk; a new capacity applies to " +
+                            "segments created after it, not to this one.",
+                    )
+                // A channel that fails to close must not replace the refusal: it rides along on it.
+                runCatching { readChannel.close() }.exceptionOrNull()?.let(refused::addSuppressed)
+                runCatching { writeChannel.close() }.exceptionOrNull()?.let(refused::addSuppressed)
+                throw refused
             }
 
             // How far the data can possibly reach differs between the two write paths, and getting
