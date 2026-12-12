@@ -89,13 +89,13 @@ public object Health {
         worker.start()
         worker.join(DEFAULT_TIMEOUT_MILLIS.toLong())
         if (worker.isAlive) {
-            runCatching { client.close() }
+            val _ = runCatching { client.close() }
             System.err.println(
                 "booblik at $host:$port accepted the connection and did not answer in ${DEFAULT_TIMEOUT_MILLIS}ms",
             )
             exitProcess(1)
         }
-        runCatching { client.close() }
+        val _ = runCatching { client.close() }
 
         val result = answer
         if (result == null) {

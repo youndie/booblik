@@ -178,7 +178,7 @@ public class BooblikConnection(
             val waiting = pending.poll() ?: break
             waiting.fail(ConnectionClosedException(cause))
         }
-        runCatching { socket.close() }
+        val _ = runCatching { socket.close() }
     }
 
     override fun close() {
