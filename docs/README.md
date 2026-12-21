@@ -117,6 +117,22 @@
 **Бэклог** — [../BACKLOG.md](../BACKLOG.md), задачи `M-NN` по вехам M0…M11, все закрыты. Каждая
 веха заканчивается строчкой итога: что вышло сверх плана и какая гипотеза не подтвердилась.
 
+## Мутационное тестирование
+
+`booblik-core`, `booblik-net` и `booblik-protocol` применяют конвенцию sborka
+`io.github.youndie.sborka.mutation`. Она подключает [kaputt](https://github.com/youndie/kaputt) и
+держит его версию. Пока `mutationTest` не назван в командной строке, ничего не инструментируется.
+Когда назван, мутанты ставятся только на строки, изменённые с `origin/main`, и каждый мутант
+гоняет только достающие до него тесты:
+
+```bash
+./gradlew :booblik-core:mutationTest                          # строки, изменённые с origin/main
+./gradlew :booblik-core:mutationTest -Pmutation.since=<sha>~1 # повтор фикса
+```
+
+`booblik-client` не подключён: его проверяют тесты `booblik-net`, а kaputt до них не достаёт
+(youndie/kaputt#14). Выжившие первого прогона — в M-178 ([BACKLOG.md](../BACKLOG.md)).
+
 ## Соглашения
 
 - `id` во frontmatter = имя файла.
