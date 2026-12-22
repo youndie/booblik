@@ -2,6 +2,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
     id("io.github.youndie.sborka.jvm")
     id("io.github.youndie.sborka.lint")
+    id("io.github.youndie.sborka.mutation")
     id("io.github.youndie.sborka.publish")
 }
 
@@ -28,4 +29,9 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(libs.coroutines.test)
     testImplementation(libs.turbine)
+}
+
+// The client's behaviour is tested from booblik-net (SubscriptionTest and the rest): those tests verify its mutants too.
+mutation {
+    verifyingTestTasks.add(":booblik-net:test")
 }

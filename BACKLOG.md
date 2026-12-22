@@ -1349,9 +1349,9 @@ or private**», и только у Container registry публичные пак�
 - [ ] **M-178** Края фиксов, которых не держит ни один тест.
 
       Мутационное тестирование пришло через конвенцию sborka `sborka.mutation` (kaputt,
-      youndie/kaputt#5). Её применяют `booblik-core`, `booblik-net` и `booblik-protocol`.
-      `booblik-client` не подключён: своих тестов у него нет, его проверяют тесты `booblik-net`,
-      а kaputt берёт тесты только из того же модуля, что и мутанты (youndie/kaputt#14).
+      youndie/kaputt#5). Её применяют `booblik-core`, `booblik-net`, `booblik-protocol` и
+      `booblik-client`. Клиент проверяют тесты `booblik-net`, и с kaputt 0.1.0.22 они гоняют его
+      мутантов: `verifyingTestTasks` (youndie/kaputt#14).
 
       Повтор фиксов ядра #26 `12c654c` и #39 `b79b5fa` на JVM:
 
@@ -1373,9 +1373,20 @@ or private**», и только у Container registry публичные пак�
       Остальные выжившие на строках после `12c654c` стоят следующим проходом: прогон без
       `-Pmutation.since` даст их по текущему `origin/main`.
 
-      Фикс клиента #79 `97ba05f` дал три мутанта, все не исполнены. Среди них снятый `send`,
-      ради которого фикс и делался (`Subscription.kt:161`). Это ограничение youndie/kaputt#14,
-      а не дыра в тестах: `SubscriptionTest` в `booblik-net` этот путь проходит.
+      Фикс клиента #79 `97ba05f` дал три мутанта. Пока kaputt брал тесты только из модуля
+      мутантов, все три числились неисполненными (youndie/kaputt#14). С тестами `booblik-net`:
+
+      ```bash
+      LOCAL=1 ./gradlew --no-configuration-cache :booblik-client:mutationTest -Pmutation.since=97ba05f~1
+      ```
+
+      Два убиты, включая снятый `send`, ради которого фикс и делался (`Subscription.kt:161`).
+      Один выжил.
+
+      **Дыра.** Соединение, закрываясь или упав, закрывает сокет
+      (`BooblikConnection.kt:181`, `runCatching { socket.close() }` в `fail`). Вызов можно снять,
+      и ни один тест не упадёт: ни один не проверяет, что после `close()` клиента брокер видит
+      отключение, а дескриптор освобождён.
 
 ## Вне рамок
 
