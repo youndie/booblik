@@ -119,7 +119,7 @@
 
 ## Мутационное тестирование
 
-`booblik-core`, `booblik-net` и `booblik-protocol` применяют конвенцию sborka
+`booblik-core`, `booblik-net`, `booblik-protocol` и `booblik-client` применяют конвенцию sborka
 `io.github.youndie.sborka.mutation`. Она подключает [kaputt](https://github.com/youndie/kaputt) и
 держит его версию. Пока `mutationTest` не назван в командной строке, ничего не инструментируется.
 Когда назван, мутанты ставятся только на строки, изменённые с `origin/main`, и каждый мутант
@@ -130,8 +130,10 @@
 ./gradlew :booblik-core:mutationTest -Pmutation.since=<sha>~1 # повтор фикса
 ```
 
-`booblik-client` не подключён: его проверяют тесты `booblik-net`, а kaputt до них не достаёт
-(youndie/kaputt#14). Выжившие первого прогона — в M-178 ([BACKLOG.md](../BACKLOG.md)).
+Своих тестов у `booblik-client` почти нет, его поведение проверяют тесты `booblik-net`. Поэтому
+его мутантов гоняют и они: `mutation { verifyingTestTasks.add(":booblik-net:test") }` в
+`booblik-client/build.gradle.kts` (youndie/kaputt#14). Выжившие первого прогона — в M-178
+([BACKLOG.md](../BACKLOG.md)).
 
 ## Соглашения
 
